@@ -249,4 +249,4 @@ TIMEFRAME,
 CHAIN,
 PROJECT,
 NUM_UNIQUE_SENDERS
-FROM month_metrics
+FROM month_metrics

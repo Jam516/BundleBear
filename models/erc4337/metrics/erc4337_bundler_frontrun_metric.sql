@@ -123,4 +123,4 @@ TIMEFRAME,
 CHAIN,
 BUNDLER_NAME,
 NUM_BUNDLES
-FROM month_metrics
+FROM month_metrics

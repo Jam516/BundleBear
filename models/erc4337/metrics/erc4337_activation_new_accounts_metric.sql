@@ -200,4 +200,4 @@ TIMEFRAME,
 CHAIN,
 PROVIDER,
 NUM_ACCOUNTS
-FROM month_metrics
+FROM month_metrics

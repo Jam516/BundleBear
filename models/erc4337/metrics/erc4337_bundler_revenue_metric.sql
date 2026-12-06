@@ -135,4 +135,4 @@ TIMEFRAME,
 CHAIN,
 BUNDLER_NAME,
 REVENUE
-FROM month_metrics
+FROM month_metrics

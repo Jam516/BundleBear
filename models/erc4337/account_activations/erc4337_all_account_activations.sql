@@ -33,4 +33,4 @@ LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} al
     ON al.ADDRESS = a.AUTHORIZED_CONTRACT
 {% if is_incremental() %}
 WHERE u.BLOCK_TIME >= CURRENT_TIMESTAMP() - INTERVAL '3 day'
-{% endif %}
+{% endif %}

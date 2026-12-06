@@ -114,4 +114,4 @@ DATE,
 TIMEFRAME,
 CHAIN,
 PCT_MULTI_USEROP
-FROM month_metrics
+FROM month_metrics

@@ -171,4 +171,4 @@ TIMEFRAME,
 CHAIN,
 PAYMASTER_TYPE,
 GAS_SPENT
-FROM month_metrics
+FROM month_metrics
