@@ -12,7 +12,7 @@ WITH day_metrics AS (
     date_trunc('day', BLOCK_TIME) as DATE,
     CHAIN,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES_FAILED
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% endif %}
@@ -24,7 +24,7 @@ WITH day_metrics AS (
     date_trunc('day', BLOCK_TIME) as DATE,
     CHAIN,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% endif %}
@@ -61,7 +61,7 @@ WITH day_metrics AS (
     date_trunc('week', BLOCK_TIME) as DATE,
     CHAIN,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES_FAILED
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% endif %}
@@ -73,7 +73,7 @@ WITH day_metrics AS (
     date_trunc('week', BLOCK_TIME) as DATE,
     CHAIN,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% endif %}
@@ -110,7 +110,7 @@ WITH day_metrics AS (
     date_trunc('month', BLOCK_TIME) as DATE,
     CHAIN,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES_FAILED
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% endif %}
@@ -122,7 +122,7 @@ WITH day_metrics AS (
     date_trunc('month', BLOCK_TIME) as DATE,
     CHAIN,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% endif %}

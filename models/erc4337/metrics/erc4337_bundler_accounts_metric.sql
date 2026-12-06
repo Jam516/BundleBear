@@ -13,7 +13,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     AND BLOCK_TIME < DATE_TRUNC('day', CURRENT_DATE())
@@ -30,7 +30,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     AND BLOCK_TIME < DATE_TRUNC('day', CURRENT_DATE())
@@ -48,7 +48,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     AND BLOCK_TIME < DATE_TRUNC('week', CURRENT_DATE())
@@ -65,7 +65,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     AND BLOCK_TIME < DATE_TRUNC('week', CURRENT_DATE())
@@ -83,7 +83,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     AND BLOCK_TIME < DATE_TRUNC('month', CURRENT_DATE())
@@ -100,7 +100,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     AND BLOCK_TIME < DATE_TRUNC('month', CURRENT_DATE())

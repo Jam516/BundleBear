@@ -12,7 +12,7 @@ WITH day_metrics AS (
     CHAIN,
     'day' AS TIMEFRAME,
     COUNT(SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ACCOUNT_ACTIVATIONS
+    FROM {{ ref('erc4337_all_account_activations') }}
     {% if is_incremental() %}
     WHERE DATE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -28,7 +28,7 @@ WITH day_metrics AS (
     CHAIN,
     'week' AS TIMEFRAME,
     COUNT(SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ACCOUNT_ACTIVATIONS
+    FROM {{ ref('erc4337_all_account_activations') }}
     {% if is_incremental() %}
     WHERE DATE >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -44,7 +44,7 @@ WITH day_metrics AS (
     CHAIN,
     'month' AS TIMEFRAME,
     COUNT(SENDER) AS NUM_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ACCOUNT_ACTIVATIONS
+    FROM {{ ref('erc4337_all_account_activations') }}
     {% if is_incremental() %}
     WHERE DATE >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}

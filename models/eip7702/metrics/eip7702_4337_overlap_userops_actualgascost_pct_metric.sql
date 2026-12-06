@@ -10,7 +10,7 @@ WITH day_all AS (
         date_trunc('day', BLOCK_TIME) AS DATE,
         CHAIN,
         SUM(ACTUALGASCOST) AS ACTUALGASCOST_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATEADD(DAY, -3, CURRENT_DATE())
@@ -26,8 +26,8 @@ day_eip AS (
         date_trunc('day', u.BLOCK_TIME) AS DATE,
         u.CHAIN,
         SUM(u.ACTUALGASCOST) AS ACTUALGASCOST_EIP
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-    INNER JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_STATE_BASE s
+    FROM {{ ref('erc4337_all_userops') }} u
+    INNER JOIN {{ ref('eip7702_state_base') }} s
         ON u.SENDER = s.AUTHORITY
         AND u.CHAIN = s.CHAIN
         AND DATE_TRUNC('day', u.BLOCK_TIME) >= s.START_DAY
@@ -75,7 +75,7 @@ week_all AS (
         date_trunc('week', BLOCK_TIME) AS DATE,
         CHAIN,
         SUM(ACTUALGASCOST) AS ACTUALGASCOST_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '1 week'
@@ -91,8 +91,8 @@ week_eip AS (
         date_trunc('week', u.BLOCK_TIME) AS DATE,
         u.CHAIN,
         SUM(u.ACTUALGASCOST) AS ACTUALGASCOST_EIP
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-    INNER JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_STATE_BASE s
+    FROM {{ ref('erc4337_all_userops') }} u
+    INNER JOIN {{ ref('eip7702_state_base') }} s
         ON u.SENDER = s.AUTHORITY
         AND u.CHAIN = s.CHAIN
         AND DATE_TRUNC('day', u.BLOCK_TIME) >= s.START_DAY
@@ -140,7 +140,7 @@ month_all AS (
         date_trunc('month', BLOCK_TIME) AS DATE,
         CHAIN,
         SUM(ACTUALGASCOST) AS ACTUALGASCOST_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '1 month'
@@ -156,8 +156,8 @@ month_eip AS (
         date_trunc('month', u.BLOCK_TIME) AS DATE,
         u.CHAIN,
         SUM(u.ACTUALGASCOST) AS ACTUALGASCOST_EIP
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-    INNER JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_STATE_BASE s
+    FROM {{ ref('erc4337_all_userops') }} u
+    INNER JOIN {{ ref('eip7702_state_base') }} s
         ON u.SENDER = s.AUTHORITY
         AND u.CHAIN = s.CHAIN
         AND DATE_TRUNC('day', u.BLOCK_TIME) >= s.START_DAY

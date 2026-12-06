@@ -7,7 +7,7 @@
 
 WITH latest_date AS (
     SELECT MAX(day) AS max_date 
-    FROM bundlebear.dbt_kofi.eip7702_metrics_daily_authority_state
+    FROM {{ ref('eip7702_metrics_daily_authority_state') }}
 ),
 
 authorizations_summary AS (
@@ -15,7 +15,7 @@ authorizations_summary AS (
         chain,
         COUNT(*) AS num_authorizations,
         COUNT(DISTINCT tx_hash) AS num_set_code_txns
-    FROM bundlebear.dbt_kofi.eip7702_all_authorizations
+    FROM {{ ref('eip7702_all_authorizations') }}
     WHERE IS_VALID = True
     GROUP BY chain
 ),
@@ -24,7 +24,7 @@ state_summary AS (
     SELECT 
         chain,
         live_smart_wallets
-    FROM bundlebear.dbt_kofi.eip7702_metrics_daily_authority_state
+    FROM {{ ref('eip7702_metrics_daily_authority_state') }}
     WHERE day = (SELECT max_date FROM latest_date)
 )
 
