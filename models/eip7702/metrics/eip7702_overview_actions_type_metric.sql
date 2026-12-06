@@ -16,7 +16,7 @@ WITH daily AS (
     CHAIN,
     TYPE,
     COUNT(*) AS NUM_ACTIONS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= LEAST(
         DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day',

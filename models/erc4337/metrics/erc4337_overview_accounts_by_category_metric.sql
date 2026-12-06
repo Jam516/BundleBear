@@ -22,7 +22,7 @@ WITH day_metrics AS (
         CHAIN,
         SENDER,
         count(OP_HASH) AS NUM_OPS
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+        FROM {{ ref('erc4337_all_userops') }}
         {% if is_incremental() %}
         WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
         {% else %}
@@ -47,7 +47,7 @@ WITH day_metrics AS (
         date_trunc('day', BLOCK_TIME) AS DATE,
         SENDER,
         count(OP_HASH) AS NUM_OPS
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+        FROM {{ ref('erc4337_all_userops') }}
         {% if is_incremental() %}
         WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
         {% else %}
@@ -74,7 +74,7 @@ WITH day_metrics AS (
         CHAIN,
         SENDER,
         count(OP_HASH) AS NUM_OPS
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+        FROM {{ ref('erc4337_all_userops') }}
         {% if is_incremental() %}
         WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
         {% else %}
@@ -99,7 +99,7 @@ WITH day_metrics AS (
         date_trunc('week', BLOCK_TIME) AS DATE,
         SENDER,
         count(OP_HASH) AS NUM_OPS
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+        FROM {{ ref('erc4337_all_userops') }}
         {% if is_incremental() %}
         WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
         {% else %}
@@ -126,7 +126,7 @@ WITH day_metrics AS (
         CHAIN,
         SENDER,
         count(OP_HASH) AS NUM_OPS
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+        FROM {{ ref('erc4337_all_userops') }}
         {% if is_incremental() %}
         WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
         {% else %}
@@ -151,7 +151,7 @@ WITH day_metrics AS (
         date_trunc('month', BLOCK_TIME) AS DATE,
         SENDER,
         count(OP_HASH) AS NUM_OPS
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+        FROM {{ ref('erc4337_all_userops') }}
         {% if is_incremental() %}
         WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
         {% else %}

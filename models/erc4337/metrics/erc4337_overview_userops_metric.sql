@@ -5,58 +5,21 @@
 )
 }}
 
-WITH day_metrics AS (
-SELECT 
-TO_VARCHAR(date_trunc('day', BLOCK_TIME), 'YYYY-MM-DD') as DATE,
-'day' AS TIMEFRAME,
-chain,
-COUNT(*) AS NUM_USEROPS
-FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
-WHERE BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '24 months'
-GROUP BY 1,2,3
-)
+-- Rolled up from the daily per-chain rollup instead of scanning
+-- 24 months of ERC4337_ALL_USEROPS three times.
 
-, week_metrics AS (
-SELECT 
-TO_VARCHAR(date_trunc('week', BLOCK_TIME), 'YYYY-MM-DD') as DATE,
-'week' AS TIMEFRAME,
-chain,
-COUNT(*) AS NUM_USEROPS
-FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
-WHERE BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '24 months'
-GROUP BY 1,2,3
-)
+{% set timeframes = ['day', 'week', 'month'] %}
 
-, month_metrics AS (
-SELECT 
-TO_VARCHAR(date_trunc('month', BLOCK_TIME), 'YYYY-MM-DD') as DATE,
-'month' AS TIMEFRAME,
-chain,
-COUNT(*) AS NUM_USEROPS
-FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
-WHERE BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '24 months'
-GROUP BY 1,2,3
-)
-
+{% for tf in timeframes %}
 SELECT
-DATE,
-TIMEFRAME,
+TO_VARCHAR(DATE_TRUNC('{{ tf }}', DATE), 'YYYY-MM-DD') AS DATE,
+'{{ tf }}' AS TIMEFRAME,
 CHAIN,
-NUM_USEROPS
-FROM day_metrics
-
+SUM(NUM_USEROPS) AS NUM_USEROPS
+FROM {{ ref('erc4337_all_day_userops_rollup') }}
+WHERE DATE >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '24 months'
+GROUP BY 1,2,3
+{% if not loop.last %}
 UNION ALL
-SELECT
-DATE,
-TIMEFRAME,
-CHAIN,
-NUM_USEROPS
-FROM week_metrics
-
-UNION ALL
-SELECT
-DATE,
-TIMEFRAME,
-CHAIN,
-NUM_USEROPS
-FROM month_metrics
+{% endif %}
+{% endfor %}

@@ -12,7 +12,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     CHAIN,
     COUNT(DISTINCT FROM_ADDRESS) AS ACTIVE_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -28,7 +28,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     CHAIN,
     COUNT(DISTINCT FROM_ADDRESS) AS ACTIVE_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -44,7 +44,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     CHAIN,
     COUNT(DISTINCT FROM_ADDRESS) AS ACTIVE_ACCOUNTS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}

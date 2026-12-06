@@ -15,11 +15,11 @@ WITH seg_data AS (
             ELSE COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment')
         END as PROJECT,
         COUNT(DISTINCT OP_HASH) AS NUM_USEROPS,
-        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_USEROPS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_USEROPS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap
         ON ap.ADDRESS = a.TO_ADDRESS
       WHERE TYPE = 'erc-4337 userop'
         AND
@@ -51,11 +51,11 @@ WITH seg_data AS (
             ELSE COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment')
         END as PROJECT,
         COUNT(DISTINCT OP_HASH) AS NUM_USEROPS,
-        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_USEROPS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_USEROPS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap
         ON ap.ADDRESS = a.TO_ADDRESS
       WHERE TYPE = 'erc-4337 userop'
         AND
@@ -94,11 +94,11 @@ WITH seg_data AS (
             ELSE COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment')
         END as PROJECT,
         COUNT(DISTINCT OP_HASH) AS NUM_USEROPS,
-        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_USEROPS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_USEROPS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap
         ON ap.ADDRESS = a.TO_ADDRESS
       WHERE TYPE = 'erc-4337 userop'
         AND
@@ -130,11 +130,11 @@ WITH seg_data AS (
             ELSE COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment')
         END as PROJECT,
         COUNT(DISTINCT OP_HASH) AS NUM_USEROPS,
-        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_USEROPS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_USEROPS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap
         ON ap.ADDRESS = a.TO_ADDRESS
       WHERE TYPE = 'erc-4337 userop'
         AND
@@ -173,11 +173,11 @@ WITH seg_data AS (
             ELSE COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment')
         END as PROJECT,
         COUNT(DISTINCT OP_HASH) AS NUM_USEROPS,
-        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_USEROPS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_USEROPS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap
         ON ap.ADDRESS = a.TO_ADDRESS
       WHERE TYPE = 'erc-4337 userop'
         AND
@@ -209,11 +209,11 @@ WITH seg_data AS (
             ELSE COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment')
         END as PROJECT,
         COUNT(DISTINCT OP_HASH) AS NUM_USEROPS,
-        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_USEROPS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_USEROPS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap
         ON ap.ADDRESS = a.TO_ADDRESS
       WHERE TYPE = 'erc-4337 userop'
         AND

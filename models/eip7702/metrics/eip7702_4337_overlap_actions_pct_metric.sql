@@ -11,7 +11,7 @@ WITH day_chain AS (
         CHAIN,
         SUM(CASE WHEN TYPE = 'erc-4337 userop' THEN 1 ELSE 0 END) AS NUM_USEROP_ACTIONS,
         COUNT(*) AS NUM_ACTIONS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATEADD(DAY, -3, CURRENT_DATE())
@@ -47,7 +47,7 @@ week_chain AS (
         CHAIN,
         SUM(CASE WHEN TYPE = 'erc-4337 userop' THEN 1 ELSE 0 END) AS NUM_USEROP_ACTIONS,
         COUNT(*) AS NUM_ACTIONS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '1 week'
@@ -83,7 +83,7 @@ month_chain AS (
         CHAIN,
         SUM(CASE WHEN TYPE = 'erc-4337 userop' THEN 1 ELSE 0 END) AS NUM_USEROP_ACTIONS,
         COUNT(*) AS NUM_ACTIONS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '1 month'

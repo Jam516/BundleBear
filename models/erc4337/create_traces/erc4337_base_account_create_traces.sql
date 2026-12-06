@@ -6,7 +6,7 @@
 }}
 
 WITH activated_accounts AS (
-    SELECT DISTINCT SENDER FROM BUNDLEBEAR.DBT_KOFI.ERC4337_BASE_USEROPS
+    SELECT DISTINCT SENDER FROM {{ ref('erc4337_base_userops') }}
 )
 
 SELECT
@@ -18,7 +18,7 @@ SELECT
 FROM BASE.RAW.CONTRACTS c
 INNER JOIN activated_accounts a
     ON a.SENDER = c.ADDRESS
-LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_FACTORIES f ON f.address = c.DEPLOYER
+LEFT JOIN {{ ref('erc4337_labels_factories') }} f ON f.address = c.DEPLOYER
 {% if is_incremental() %}
 WHERE c.BLOCK_TIMESTAMP >= CURRENT_TIMESTAMP() - interval '3 day' 
 {% endif %}

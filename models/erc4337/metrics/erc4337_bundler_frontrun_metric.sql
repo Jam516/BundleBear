@@ -13,7 +13,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -28,7 +28,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -44,7 +44,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -59,7 +59,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -75,7 +75,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}
@@ -90,7 +90,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     BUNDLER_NAME,
     COUNT(DISTINCT tx_hash) as NUM_BUNDLES
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_FAILED_VALIDATION_OPS
+    FROM {{ ref('erc4337_all_failed_validation_ops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}

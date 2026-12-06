@@ -13,7 +13,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     PAYMASTER_NAME,
     COUNT(*) AS NUM_USEROPS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -28,7 +28,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     PAYMASTER_NAME,
     COUNT(*) AS NUM_USEROPS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -44,7 +44,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     PAYMASTER_NAME,
     COUNT(*) AS NUM_USEROPS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -59,7 +59,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     PAYMASTER_NAME,
     COUNT(*) AS NUM_USEROPS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -75,7 +75,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     PAYMASTER_NAME,
     COUNT(*) AS NUM_USEROPS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}
@@ -90,7 +90,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     PAYMASTER_NAME,
     COUNT(*) AS NUM_USEROPS
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}

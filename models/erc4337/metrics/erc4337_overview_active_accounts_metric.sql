@@ -12,7 +12,7 @@ TO_VARCHAR(date_trunc('day', BLOCK_TIME), 'YYYY-MM-DD') as DATE,
 'day' AS TIMEFRAME,
 chain,
 COUNT(DISTINCT SENDER) as num_accounts
-FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+FROM {{ ref('erc4337_all_userops') }}
 {% if is_incremental() %}
 WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
 {% else %}
@@ -27,7 +27,7 @@ TO_VARCHAR(date_trunc('week', BLOCK_TIME), 'YYYY-MM-DD') as DATE,
 'week' AS TIMEFRAME,
 chain,
 COUNT(DISTINCT SENDER) as num_accounts
-FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+FROM {{ ref('erc4337_all_userops') }}
 {% if is_incremental() %}
 WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
 {% else %}
@@ -42,7 +42,7 @@ TO_VARCHAR(date_trunc('month', BLOCK_TIME), 'YYYY-MM-DD') as DATE,
 'month' AS TIMEFRAME,
 chain,
 COUNT(DISTINCT SENDER) as num_accounts
-FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+FROM {{ ref('erc4337_all_userops') }}
 {% if is_incremental() %}
 WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
 {% else %}

@@ -13,7 +13,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     BUNDLER_NAME,
     SUM(BUNDLER_REVENUE_USD) AS REVENUE
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -30,7 +30,7 @@ WITH day_metrics AS (
     'day' AS TIMEFRAME,
     BUNDLER_NAME,
     SUM(BUNDLER_REVENUE_USD) AS REVENUE
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     {% else %}
@@ -48,7 +48,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     BUNDLER_NAME,
     SUM(BUNDLER_REVENUE_USD) AS REVENUE
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -65,7 +65,7 @@ WITH day_metrics AS (
     'week' AS TIMEFRAME,
     BUNDLER_NAME,
     SUM(BUNDLER_REVENUE_USD) AS REVENUE
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     {% else %}
@@ -83,7 +83,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     BUNDLER_NAME,
     SUM(BUNDLER_REVENUE_USD) AS REVENUE
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}
@@ -100,7 +100,7 @@ WITH day_metrics AS (
     'month' AS TIMEFRAME,
     BUNDLER_NAME,
     SUM(BUNDLER_REVENUE_USD) AS REVENUE
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_ENTRYPOINT_TRANSACTIONS
+    FROM {{ ref('erc4337_all_entrypoint_transactions') }}
     {% if is_incremental() %}
     WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     {% else %}

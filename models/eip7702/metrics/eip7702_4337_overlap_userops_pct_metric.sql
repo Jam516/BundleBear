@@ -10,7 +10,7 @@ WITH day_all AS (
         date_trunc('day', BLOCK_TIME) AS DATE,
         CHAIN,
         COUNT(OP_HASH) AS NUM_USEROPS_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATEADD(DAY, -3, CURRENT_DATE())
@@ -26,7 +26,7 @@ day_eip AS (
         date_trunc('day', BLOCK_TIME) AS DATE,
         CHAIN,
         COUNT(OP_HASH) AS NUM_USEROPS_EIP
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     WHERE TYPE = 'erc-4337 userop'
         AND
         {% if is_incremental() %}
@@ -70,7 +70,7 @@ week_all AS (
         date_trunc('week', BLOCK_TIME) AS DATE,
         CHAIN,
         COUNT(OP_HASH) AS NUM_USEROPS_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '1 week'
@@ -86,7 +86,7 @@ week_eip AS (
         date_trunc('week', BLOCK_TIME) AS DATE,
         CHAIN,
         COUNT(OP_HASH) AS NUM_USEROPS_EIP
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     WHERE TYPE = 'erc-4337 userop'
         AND
         {% if is_incremental() %}
@@ -130,7 +130,7 @@ month_all AS (
         date_trunc('month', BLOCK_TIME) AS DATE,
         CHAIN,
         COUNT(OP_HASH) AS NUM_USEROPS_ALL
-    FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS
+    FROM {{ ref('erc4337_all_userops') }}
     WHERE
         {% if is_incremental() %}
         BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '1 month'
@@ -146,7 +146,7 @@ month_eip AS (
         date_trunc('month', BLOCK_TIME) AS DATE,
         CHAIN,
         COUNT(OP_HASH) AS NUM_USEROPS_EIP
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS
+    FROM {{ ref('eip7702_actions') }}
     WHERE TYPE = 'erc-4337 userop'
         AND
         {% if is_incremental() %}

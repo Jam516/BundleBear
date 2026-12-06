@@ -13,7 +13,7 @@ WITH day_metrics AS (
     CHAIN,
     COUNT(*) AS NUM_AUTHORIZATIONS,
     COUNT(DISTINCT TX_HASH) AS NUM_SET_CODE_TXNS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ALL_AUTHORIZATIONS
+    FROM {{ ref('eip7702_all_authorizations') }}
     {% if is_incremental() %}
     WHERE BLOCK_DATE >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
     AND BLOCK_DATE < date_trunc('day', CURRENT_DATE())
@@ -30,7 +30,7 @@ WITH day_metrics AS (
     CHAIN,
     COUNT(*) AS NUM_AUTHORIZATIONS,
     COUNT(DISTINCT TX_HASH) AS NUM_SET_CODE_TXNS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ALL_AUTHORIZATIONS
+    FROM {{ ref('eip7702_all_authorizations') }}
     {% if is_incremental() %}
     WHERE BLOCK_DATE >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
     AND BLOCK_DATE < date_trunc('week', CURRENT_DATE())
@@ -47,7 +47,7 @@ WITH day_metrics AS (
     CHAIN,
     COUNT(*) AS NUM_AUTHORIZATIONS,
     COUNT(DISTINCT TX_HASH) AS NUM_SET_CODE_TXNS
-    FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ALL_AUTHORIZATIONS
+    FROM {{ ref('eip7702_all_authorizations') }}
     {% if is_incremental() %}
     WHERE BLOCK_DATE >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
     AND BLOCK_DATE < date_trunc('month', CURRENT_DATE())

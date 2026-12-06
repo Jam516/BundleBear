@@ -14,11 +14,11 @@ WITH seg_data AS (
         CHAIN,
         COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment') as PROJECT,
         COUNT(DISTINCT FROM_ADDRESS) AS NUM_WALLETS,
-        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_WALLETS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_WALLETS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap 
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap 
         ON ap.ADDRESS = a.TO_ADDRESS
       {% if is_incremental() %}
       WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
@@ -47,11 +47,11 @@ WITH seg_data AS (
         date_trunc('day', BLOCK_DATE) as DATE,
         COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment') as PROJECT,
         COUNT(DISTINCT FROM_ADDRESS) AS NUM_WALLETS,
-        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_WALLETS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_WALLETS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap 
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap 
         ON ap.ADDRESS = a.TO_ADDRESS
       {% if is_incremental() %}
       WHERE BLOCK_TIME >= DATE_TRUNC('day', CURRENT_DATE()) - INTERVAL '3 day'
@@ -87,11 +87,11 @@ WITH seg_data AS (
         CHAIN,
         COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment') as PROJECT,
         COUNT(DISTINCT FROM_ADDRESS) AS NUM_WALLETS,
-        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_WALLETS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_WALLETS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap 
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap 
         ON ap.ADDRESS = a.TO_ADDRESS
       {% if is_incremental() %}
       WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
@@ -120,11 +120,11 @@ WITH seg_data AS (
         date_trunc('week', BLOCK_DATE) as DATE,
         COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment') as PROJECT,
         COUNT(DISTINCT FROM_ADDRESS) AS NUM_WALLETS,
-        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_WALLETS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_WALLETS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap 
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap 
         ON ap.ADDRESS = a.TO_ADDRESS
       {% if is_incremental() %}
       WHERE BLOCK_TIME >= DATE_TRUNC('week', CURRENT_DATE()) - INTERVAL '3 week'
@@ -160,11 +160,11 @@ WITH seg_data AS (
         CHAIN,
         COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment') as PROJECT,
         COUNT(DISTINCT FROM_ADDRESS) AS NUM_WALLETS,
-        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_WALLETS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE, CHAIN ORDER BY NUM_WALLETS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap 
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap 
         ON ap.ADDRESS = a.TO_ADDRESS
       {% if is_incremental() %}
       WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
@@ -193,11 +193,11 @@ WITH seg_data AS (
         date_trunc('month', BLOCK_DATE) as DATE,
         COALESCE(ap.NAME, a.TO_ADDRESS, 'Contract Deployment') as PROJECT,
         COUNT(DISTINCT FROM_ADDRESS) AS NUM_WALLETS,
-        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_WALLETS DESC) as rank
-      FROM BUNDLEBEAR.DBT_KOFI.EIP7702_ACTIONS a
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_AUTHORIZED_CONTRACTS l
+        ROW_NUMBER() OVER (PARTITION BY DATE ORDER BY NUM_WALLETS DESC, PROJECT) as rank
+      FROM {{ ref('eip7702_actions') }} a
+      LEFT JOIN {{ ref('eip7702_labels_authorized_contracts') }} l
         ON a.AUTHORIZED_CONTRACT = l.ADDRESS
-      LEFT JOIN BUNDLEBEAR.DBT_KOFI.EIP7702_LABELS_APPS ap 
+      LEFT JOIN {{ ref('eip7702_labels_apps') }} ap 
         ON ap.ADDRESS = a.TO_ADDRESS
       {% if is_incremental() %}
       WHERE BLOCK_TIME >= DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '3 month'
