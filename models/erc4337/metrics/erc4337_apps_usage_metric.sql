@@ -1,209 +1,94 @@
 {{ config
 (
-    materialized = 'table',
-    copy_grants=true
+    materialized = 'incremental',
+    incremental_strategy = 'delete+insert',
+    copy_grants=true,
+    unique_key = ['date', 'timeframe', 'chain'],
+    post_hook = "DELETE FROM {{ this }} WHERE DATE < TO_VARCHAR(DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months', 'YYYY-MM-DD')"
 )
 }}
 
-WITH day_metrics AS (
-    WITH segment_data AS (
-        WITH RankedProjects AS (
-        SELECT 
-        DATE_TRUNC('day', u.BLOCK_TIME) AS DATE,
-        CHAIN,
-        COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
-        COUNT(DISTINCT u.SENDER) AS NUM_UNIQUE_SENDERS,
-        ROW_NUMBER() OVER(PARTITION BY DATE_TRUNC('day', u.BLOCK_TIME), CHAIN ORDER BY COUNT(DISTINCT u.SENDER) DESC) AS RN
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-        LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_APPS l ON u.CALLED_CONTRACT = l.ADDRESS
-        WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
-        GROUP BY 
-        1, 2, 3
-        )
-        
-        SELECT 
-        TO_VARCHAR(DATE, 'YYYY-MM-DD') as DATE, 
-        CHAIN,
-        'day' AS TIMEFRAME,
-        CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
-        SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
-        FROM 
-        RankedProjects
-        GROUP BY 
-        1, 2,3,4
-    )
+-- Top 5 apps by distinct senders per day / week / month, per chain and
+-- across all chains. Distinct counts don't add up across periods, so each
+-- run recomputes only the periods that can still change (those touching
+-- the last 3 days, matching the upstream 3-day lookback) and replaces them
+-- wholesale. delete+insert on (date, timeframe, chain) also removes apps
+-- that drop out of a period's top 5, which a MERGE on project would leave
+-- behind. The post_hook keeps the table at the same 6-month window the
+-- full-rebuild version had.
 
-    , agg_data AS (
-        WITH RankedProjects AS (
-        SELECT 
-        DATE_TRUNC('day', u.BLOCK_TIME) AS DATE,
-        COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
-        COUNT(DISTINCT u.SENDER) AS NUM_UNIQUE_SENDERS,
-        ROW_NUMBER() OVER(PARTITION BY DATE_TRUNC('day', u.BLOCK_TIME) ORDER BY COUNT(DISTINCT u.SENDER) DESC) AS RN
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-        LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_APPS l ON u.CALLED_CONTRACT = l.ADDRESS
-        WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
-        GROUP BY 
-        1, 2
-        )
-        
-        SELECT 
-        TO_VARCHAR(DATE, 'YYYY-MM-DD') as DATE, 
-        'all' AS CHAIN,
-        'day' AS TIMEFRAME,
-        CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
-        SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
-        FROM 
-        RankedProjects
-        GROUP BY 
-        1, 2,3,4
-    )
+{% set timeframes = ['day', 'week', 'month'] %}
 
-    SELECT * FROM segment_data
-    UNION ALL
-    SELECT * FROM agg_data
+WITH
+{% for tf in timeframes %}
+{{ tf }}_userops AS (
+    SELECT
+    DATE_TRUNC('{{ tf }}', u.BLOCK_TIME) AS DATE,
+    u.CHAIN,
+    COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
+    u.SENDER
+    FROM {{ ref('erc4337_all_userops') }} u
+    LEFT JOIN {{ ref('erc4337_labels_apps') }} l ON u.CALLED_CONTRACT = l.ADDRESS
+    {% if is_incremental() %}
+    WHERE u.BLOCK_TIME >= DATE_TRUNC('{{ tf }}', DATEADD('day', -3, CURRENT_DATE()))
+    {% else %}
+    WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
+    {% endif %}
 )
 
-, week_metrics AS (
-    WITH segment_data AS (
-        WITH RankedProjects AS (
-        SELECT 
-        DATE_TRUNC('week', u.BLOCK_TIME) AS DATE,
-        CHAIN,
-        COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
-        COUNT(DISTINCT u.SENDER) AS NUM_UNIQUE_SENDERS,
-        ROW_NUMBER() OVER(PARTITION BY DATE_TRUNC('week', u.BLOCK_TIME), CHAIN ORDER BY COUNT(DISTINCT u.SENDER) DESC) AS RN
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-        LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_APPS l ON u.CALLED_CONTRACT = l.ADDRESS
-        WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
-        GROUP BY 
-        1, 2, 3
-        )
-        
-        SELECT 
-        TO_VARCHAR(DATE, 'YYYY-MM-DD') as DATE, 
-        CHAIN,
-        'week' AS TIMEFRAME,
-        CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
-        SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
-        FROM 
-        RankedProjects
-        GROUP BY 
-        1, 2,3,4
-    )
-
-    , agg_data AS (
-        WITH RankedProjects AS (
-        SELECT 
-        DATE_TRUNC('week', u.BLOCK_TIME) AS DATE,
-        COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
-        COUNT(DISTINCT u.SENDER) AS NUM_UNIQUE_SENDERS,
-        ROW_NUMBER() OVER(PARTITION BY DATE_TRUNC('week', u.BLOCK_TIME) ORDER BY COUNT(DISTINCT u.SENDER) DESC) AS RN
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-        LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_APPS l ON u.CALLED_CONTRACT = l.ADDRESS
-        WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
-        GROUP BY 
-        1, 2
-        )
-        
-        SELECT 
-        TO_VARCHAR(DATE, 'YYYY-MM-DD') as DATE, 
-        'all' AS CHAIN,
-        'week' AS TIMEFRAME,
-        CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
-        SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
-        FROM 
-        RankedProjects
-        GROUP BY 
-        1, 2,3,4
-    )
-
-    SELECT * FROM segment_data
-    UNION ALL
-    SELECT * FROM agg_data
+, {{ tf }}_seg_ranked AS (
+    SELECT
+    DATE,
+    CHAIN,
+    PROJECT,
+    COUNT(DISTINCT SENDER) AS NUM_UNIQUE_SENDERS,
+    ROW_NUMBER() OVER(PARTITION BY DATE, CHAIN ORDER BY COUNT(DISTINCT SENDER) DESC) AS RN
+    FROM {{ tf }}_userops
+    GROUP BY 1, 2, 3
 )
 
-, month_metrics AS (
-    WITH segment_data AS (
-        WITH RankedProjects AS (
-        SELECT 
-        DATE_TRUNC('month', u.BLOCK_TIME) AS DATE,
-        CHAIN,
-        COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
-        COUNT(DISTINCT u.SENDER) AS NUM_UNIQUE_SENDERS,
-        ROW_NUMBER() OVER(PARTITION BY DATE_TRUNC('month', u.BLOCK_TIME), CHAIN ORDER BY COUNT(DISTINCT u.SENDER) DESC) AS RN
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-        LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_APPS l ON u.CALLED_CONTRACT = l.ADDRESS
-        WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
-        GROUP BY 
-        1, 2, 3
-        )
-        
-        SELECT 
-        TO_VARCHAR(DATE, 'YYYY-MM-DD') as DATE, 
-        CHAIN,
-        'month' AS TIMEFRAME,
-        CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
-        SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
-        FROM 
-        RankedProjects
-        GROUP BY 
-        1, 2,3,4
-    )
-
-    , agg_data AS (
-        WITH RankedProjects AS (
-        SELECT 
-        DATE_TRUNC('month', u.BLOCK_TIME) AS DATE,
-        COALESCE(l.NAME, u.CALLED_CONTRACT) AS PROJECT,
-        COUNT(DISTINCT u.SENDER) AS NUM_UNIQUE_SENDERS,
-        ROW_NUMBER() OVER(PARTITION BY DATE_TRUNC('month', u.BLOCK_TIME) ORDER BY COUNT(DISTINCT u.SENDER) DESC) AS RN
-        FROM BUNDLEBEAR.DBT_KOFI.ERC4337_ALL_USEROPS u
-        LEFT JOIN BUNDLEBEAR.DBT_KOFI.ERC4337_LABELS_APPS l ON u.CALLED_CONTRACT = l.ADDRESS
-        WHERE u.BLOCK_TIME > DATE_TRUNC('month', CURRENT_DATE()) - INTERVAL '6 months'
-        GROUP BY 
-        1, 2
-        )
-        
-        SELECT 
-        TO_VARCHAR(DATE, 'YYYY-MM-DD') as DATE, 
-        'all' AS CHAIN,
-        'month' AS TIMEFRAME,
-        CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
-        SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
-        FROM 
-        RankedProjects
-        GROUP BY 
-        1, 2,3,4
-    )
-
-    SELECT * FROM segment_data
-    UNION ALL
-    SELECT * FROM agg_data
+, {{ tf }}_agg_ranked AS (
+    SELECT
+    DATE,
+    PROJECT,
+    COUNT(DISTINCT SENDER) AS NUM_UNIQUE_SENDERS,
+    ROW_NUMBER() OVER(PARTITION BY DATE ORDER BY COUNT(DISTINCT SENDER) DESC) AS RN
+    FROM {{ tf }}_userops
+    GROUP BY 1, 2
 )
 
+, {{ tf }}_metrics AS (
+    SELECT
+    TO_VARCHAR(DATE, 'YYYY-MM-DD') AS DATE,
+    CHAIN,
+    '{{ tf }}' AS TIMEFRAME,
+    CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
+    SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
+    FROM {{ tf }}_seg_ranked
+    GROUP BY 1, 2, 3, 4
+
+    UNION ALL
+    SELECT
+    TO_VARCHAR(DATE, 'YYYY-MM-DD') AS DATE,
+    'all' AS CHAIN,
+    '{{ tf }}' AS TIMEFRAME,
+    CASE WHEN RN <= 5 THEN PROJECT ELSE 'Other' END AS PROJECT,
+    SUM(NUM_UNIQUE_SENDERS) AS NUM_UNIQUE_SENDERS
+    FROM {{ tf }}_agg_ranked
+    GROUP BY 1, 2, 3, 4
+)
+{% if not loop.last %},{% endif %}
+{% endfor %}
+
+{% for tf in timeframes %}
 SELECT
 DATE,
 TIMEFRAME,
 CHAIN,
 PROJECT,
 NUM_UNIQUE_SENDERS
-FROM day_metrics
-
+FROM {{ tf }}_metrics
+{% if not loop.last %}
 UNION ALL
-SELECT
-DATE,
-TIMEFRAME,
-CHAIN,
-PROJECT,
-NUM_UNIQUE_SENDERS
-FROM week_metrics
-
-UNION ALL
-SELECT
-DATE,
-TIMEFRAME,
-CHAIN,
-PROJECT,
-NUM_UNIQUE_SENDERS
-FROM month_metrics
+{% endif %}
+{% endfor %}

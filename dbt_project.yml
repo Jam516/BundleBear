@@ -36,3 +36,19 @@ models:
     # All files under models/ automatically materialized as tables
     +materialized: view
     # +snowflake_warehouse: "FASTER"
+
+    # Big event-level incremental models only ever re-merge rows from the last ~3 days
+    # (see the is_incremental() filters), and a row's block_time never changes. Limiting
+    # the MERGE target to recent block_time lets Snowflake prune old micro-partitions
+    # instead of scanning the whole table on every run. 7 days leaves headroom over
+    # the 3-day lookback in case a daily run is skipped.
+    erc4337:
+      userops: &recent_merge_target
+        +incremental_predicates:
+          - "DBT_INTERNAL_DEST.block_time >= DATEADD('day', -7, CURRENT_DATE())"
+      entrypoint_transactions: *recent_merge_target
+      entrypoint_call_innerhandleop: *recent_merge_target
+      account_deployments: *recent_merge_target
+      failed_validation_ops: *recent_merge_target
+    eip7702:
+      actions: *recent_merge_target
