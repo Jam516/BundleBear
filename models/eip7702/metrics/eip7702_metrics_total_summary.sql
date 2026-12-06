@@ -50,4 +50,4 @@ SELECT
 FROM authorizations_summary a
 INNER JOIN state_summary s
     ON a.chain = s.chain
-WHERE s.chain != 'cross-chain'
+WHERE s.chain != 'cross-chain'

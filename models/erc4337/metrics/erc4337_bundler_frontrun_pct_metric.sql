@@ -174,4 +174,4 @@ DATE,
 TIMEFRAME,
 CHAIN,
 PCT_FRONTRUN
-FROM month_metrics
+FROM month_metrics

@@ -72,4 +72,4 @@ DATE,
 TIMEFRAME,
 CHAIN,
 NUM_ACCOUNTS
-FROM month_metrics
+FROM month_metrics

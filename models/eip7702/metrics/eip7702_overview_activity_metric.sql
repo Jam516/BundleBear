@@ -81,4 +81,4 @@ TIMEFRAME,
 CHAIN,
 NUM_AUTHORIZATIONS,
 NUM_SET_CODE_TXNS
-FROM month_metrics
+FROM month_metrics

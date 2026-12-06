@@ -123,4 +123,4 @@ TIMEFRAME,
 CHAIN,
 PAYMASTER_NAME,
 NUM_USEROPS
-FROM month_metrics
+FROM month_metrics

@@ -59,4 +59,4 @@ DATE,
 TIMEFRAME,
 CHAIN,
 GAS_SPENT
-FROM month_metrics
+FROM month_metrics

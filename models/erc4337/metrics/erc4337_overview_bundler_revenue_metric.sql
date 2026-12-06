@@ -59,4 +59,4 @@ DATE,
 TIMEFRAME,
 CHAIN,
 REVENUE
-FROM month_metrics
+FROM month_metrics

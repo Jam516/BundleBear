@@ -75,4 +75,4 @@ DATE,
 TIMEFRAME,
 CHAIN,
 NUM_ACTIONS
-FROM month_metrics
+FROM month_metrics
