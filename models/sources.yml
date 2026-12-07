@@ -350,3 +350,22 @@ sources:
     schema: decoded
     tables:
       - name: function_signatures             
+
+  - name: crosschain_raw
+    database: crosschain
+    schema: raw
+    tables:
+      - name: transactions
+      - name: contracts
+
+  - name: crosschain_assets
+    database: crosschain
+    schema: assets
+    tables:
+      - name: fungible_balances_latest_evm
+
+  - name: common_tokens
+    database: common
+    schema: tokens
+    tables:
+      - name: profile_beta
