@@ -34,10 +34,14 @@ wallet_balances AS (
         SUM(b.USD_BALANCE_CURRENT) AS usd_balance,
         COUNT(DISTINCT b.CHAIN) AS num_chains
     FROM {{ source('crosschain_assets', 'fungible_balances_latest_evm') }} b
-    INNER JOIN realizable_tokens r
+    LEFT JOIN realizable_tokens r
         ON b.CHAIN = r.CHAIN
         AND b.TOKEN_ADDRESS = r.token_address
     WHERE b.CHAIN IN ({{ quantum_safe_chain_list() }})
+    -- Realizable tokens only, except native gas tokens (ETH, BNB, AVAX, POL),
+    -- which are always counted: PROFILE_BETA marks some of them (e.g. native
+    -- ETH on Base, BNB on BSC) as not realizable.
+    AND (r.token_address IS NOT NULL OR b.TOKEN_TYPE = 'native')
     AND b.USD_BALANCE_CURRENT > 0
     -- Burn addresses have no usable private key; they are neither safe nor exposed wallets.
     AND b.ADDRESS NOT IN (
