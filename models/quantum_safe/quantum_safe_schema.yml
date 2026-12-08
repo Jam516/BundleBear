@@ -15,7 +15,7 @@ models:
   - name: quantum_safe_wallet_chain_balances
     meta:
       sector: quantum_safe
-    description: "Per-wallet, per-chain realizable USD balance on quantum_safe_chains(), with the wallet's cross-chain quantum-safety category (bunker / exposed) and the bucket of its balance on that chain. Contracts and burn addresses are excluded. One row per (address, chain)."
+    description: "Per-wallet, per-chain realizable USD balance on quantum_safe_chains(), with the wallet's cross-chain quantum-safety category (bunker / exposed) and the bucket of its balance on that chain. Contracts, burn addresses, precompiles, system contracts and predeploys are excluded (quantum_safe_is_non_wallet), and only realizable tokens with enough DEX liquidity are counted (native tokens always). One row per (address, chain)."
     columns:
       - name: address
         tests:
@@ -27,7 +27,7 @@ models:
   - name: quantum_safe_wallet_balances
     meta:
       sector: quantum_safe
-    description: "Per-wallet realizable USD balance across quantum_safe_chains(), rolled up from quantum_safe_wallet_chain_balances, with quantum-safety category (bunker / exposed) and balance bucket. Contracts and burn addresses are excluded."
+    description: "Per-wallet realizable USD balance across quantum_safe_chains(), rolled up from quantum_safe_wallet_chain_balances, with quantum-safety category (bunker / exposed) and balance bucket. Contracts, burn addresses, precompiles, system contracts and predeploys are excluded (quantum_safe_is_non_wallet), and only realizable tokens with enough DEX liquidity are counted (native tokens always)."
     columns:
       - name: address
         tests:
