@@ -50,3 +50,34 @@
         ('', '')
     {%- endif -%}
 {% endmacro %}
+
+{#
+    Wallet balance buckets used by the Quantum Safe Wallets breakdown table.
+    quantum_safe_balance_bucket gives the label, quantum_safe_bucket_order its
+    sort position. Shared by the cross-chain and per-chain wallet tables.
+#}
+{% macro quantum_safe_balance_bucket(col) %}
+    CASE
+        WHEN {{ col }} < 1 THEN '<1'
+        WHEN {{ col }} < 10 THEN '1-10'
+        WHEN {{ col }} < 100 THEN '10-100'
+        WHEN {{ col }} < 1000 THEN '100-1000'
+        WHEN {{ col }} < 10000 THEN '1000-10000'
+        WHEN {{ col }} < 100000 THEN '10000-100000'
+        WHEN {{ col }} < 1000000 THEN '100000-1000000'
+        ELSE '>=1000000'
+    END
+{% endmacro %}
+
+{% macro quantum_safe_bucket_order(col) %}
+    CASE
+        WHEN {{ col }} < 1 THEN 1
+        WHEN {{ col }} < 10 THEN 2
+        WHEN {{ col }} < 100 THEN 3
+        WHEN {{ col }} < 1000 THEN 4
+        WHEN {{ col }} < 10000 THEN 5
+        WHEN {{ col }} < 100000 THEN 6
+        WHEN {{ col }} < 1000000 THEN 7
+        ELSE 8
+    END
+{% endmacro %}
