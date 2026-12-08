@@ -19,29 +19,22 @@
 -- in both wallet_category and wallet_category_label. Downstream metrics pick it
 -- up automatically through IS_SAFE / WALLET_CATEGORY.
 
-WITH realizable_tokens AS (
-    SELECT
-        CHAIN,
-        ADDRESS AS token_address
-    FROM {{ source('common_tokens', 'profile_beta') }}
-    WHERE IS_REALIZABLE = TRUE
-    AND CHAIN IN ({{ quantum_safe_chain_list() }})
-),
-
-wallet_balances AS (
+WITH wallet_balances AS (
     SELECT
         b.ADDRESS AS address,
         SUM(b.USD_BALANCE_CURRENT) AS usd_balance,
         COUNT(DISTINCT b.CHAIN) AS num_chains
     FROM {{ source('crosschain_assets', 'fungible_balances_latest_evm') }} b
-    LEFT JOIN realizable_tokens r
-        ON b.CHAIN = r.CHAIN
-        AND b.TOKEN_ADDRESS = r.token_address
     WHERE b.CHAIN IN ({{ quantum_safe_chain_list() }})
-    -- Realizable tokens only, except native gas tokens (ETH, BNB, AVAX, POL),
-    -- which are always counted: PROFILE_BETA marks some of them (e.g. native
-    -- ETH on Base, BNB on BSC) as not realizable.
-    AND (r.token_address IS NOT NULL OR b.TOKEN_TYPE = 'native')
+    -- Realizable tokens only (PROFILE_BETA.IS_REALIZABLE, inlined as constants
+    -- so the filter is applied inside the balances view, see the macro), except
+    -- native gas tokens (ETH, BNB, AVAX, POL), which are always counted:
+    -- PROFILE_BETA marks some of them (e.g. native ETH on Base, BNB on BSC) as
+    -- not realizable.
+    AND (
+        b.TOKEN_TYPE = 'native'
+        OR (b.CHAIN, b.TOKEN_ADDRESS) IN ({{ quantum_safe_realizable_token_pairs() }})
+    )
     AND b.USD_BALANCE_CURRENT > 0
     -- Burn addresses have no usable private key; they are neither safe nor exposed wallets.
     AND b.ADDRESS NOT IN (
