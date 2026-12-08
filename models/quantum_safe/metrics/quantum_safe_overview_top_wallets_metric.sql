@@ -24,14 +24,47 @@ WITH wallets AS (
     SELECT chain, address, usd_balance, wallet_category, wallet_category_label
     FROM {{ ref('quantum_safe_wallet_chain_balances') }}
     WHERE is_safe
+),
+
+top_wallets AS (
+    SELECT
+        chain,
+        ROW_NUMBER() OVER (PARTITION BY chain ORDER BY usd_balance DESC, address) AS wallet_rank,
+        address,
+        usd_balance,
+        wallet_category,
+        wallet_category_label
+    FROM wallets
+    QUALIFY wallet_rank <= 10
+),
+
+-- Entity label (e.g. "OKX 9") from Allium's identity table. Prefer the label
+-- on the row's own chain; otherwise (and always for 'all') take one from any
+-- covered chain, since the same key controls the address everywhere.
+labels AS (
+    SELECT
+        t.chain,
+        t.address,
+        e.NAME AS label
+    FROM top_wallets t
+    JOIN {{ source('common_identity', 'entities') }} e
+        ON e.ADDRESS = t.address
+        AND e.CHAIN IN ({{ quantum_safe_chain_list() }})
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY t.chain, t.address
+        ORDER BY IFF(e.CHAIN = t.chain, 0, 1), IFF(e.CHAIN = 'ethereum', 0, 1), e.CHAIN
+    ) = 1
 )
 
 SELECT
-    chain AS CHAIN,
-    ROW_NUMBER() OVER (PARTITION BY chain ORDER BY usd_balance DESC, address) AS WALLET_RANK,
-    address AS ADDRESS,
-    usd_balance AS USD_BALANCE,
-    wallet_category AS CATEGORY,
-    wallet_category_label AS CATEGORY_LABEL
-FROM wallets
-QUALIFY WALLET_RANK <= 10
+    t.chain AS CHAIN,
+    t.wallet_rank AS WALLET_RANK,
+    t.address AS ADDRESS,
+    l.label AS LABEL,
+    t.usd_balance AS USD_BALANCE,
+    t.wallet_category AS CATEGORY,
+    t.wallet_category_label AS CATEGORY_LABEL
+FROM top_wallets t
+LEFT JOIN labels l
+    ON l.chain = t.chain
+    AND l.address = t.address
