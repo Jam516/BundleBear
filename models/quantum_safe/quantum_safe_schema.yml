@@ -12,10 +12,22 @@ models:
           - unique
           - not_null
 
+  - name: quantum_safe_wallet_chain_balances
+    meta:
+      sector: quantum_safe
+    description: "Per-wallet, per-chain realizable USD balance on quantum_safe_chains(), with the wallet's cross-chain quantum-safety category (bunker / exposed) and the bucket of its balance on that chain. Contracts and burn addresses are excluded. One row per (address, chain)."
+    columns:
+      - name: address
+        tests:
+          - not_null
+      - name: chain
+        tests:
+          - not_null
+
   - name: quantum_safe_wallet_balances
     meta:
       sector: quantum_safe
-    description: "Per-wallet realizable USD balance across quantum_safe_chains(), with quantum-safety category (bunker / exposed) and balance bucket. Contracts and burn addresses are excluded."
+    description: "Per-wallet realizable USD balance across quantum_safe_chains(), rolled up from quantum_safe_wallet_chain_balances, with quantum-safety category (bunker / exposed) and balance bucket. Contracts and burn addresses are excluded."
     columns:
       - name: address
         tests:
@@ -30,9 +42,9 @@ models:
   - name: quantum_safe_overview_balances_metric
     meta:
       sector: quantum_safe
-    description: "Total USD wallet balance per quantum-safety category (Quantum Safe Wallet Balances pie chart)"
+    description: "Total USD wallet balance per CHAIN (all + each covered chain) and quantum-safety category (Quantum Safe Wallet Balances pie chart)"
 
   - name: quantum_safe_overview_buckets_metric
     meta:
       sector: quantum_safe
-    description: "Safe vs exposed share of USD balance per wallet balance bucket (Quantum Safe Wallet Balances Breakdown table)"
+    description: "Safe vs exposed share of USD balance per CHAIN (all + each covered chain) and wallet balance bucket (Quantum Safe Wallet Balances Breakdown table)"
