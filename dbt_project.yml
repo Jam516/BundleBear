@@ -52,3 +52,14 @@ models:
       failed_validation_ops: *recent_merge_target
     eip7702:
       actions: *recent_merge_target
+    # Quantum Safe models read every balance and transaction on 8 chains. On the
+    # X-Small default warehouse the first build took 3h+ on one model; the Medium
+    # FASTER warehouse builds them in about an hour, with far less disk spill.
+    quantum_safe:
+      +snowflake_warehouse: "FASTER"
+
+data_tests:
+  bundlebear:
+    # unique tests on the 1B+ row quantum_safe tables take 10+ minutes on X-Small.
+    quantum_safe:
+      +snowflake_warehouse: "FASTER"
