@@ -37,6 +37,11 @@
     liquidity, a single $1.2B holder; M on BSC, $1 liquidity). Stablecoins
     and LSTs are exempt because they redeem with their issuer, so DEX
     liquidity understates them (e.g. USDT on Base has ~$44k of pools).
+    Other tokens also need at least var('quantum_safe_min_token_traders_7d')
+    (default 100) unique traders in the last 7 days, because pool liquidity
+    can be faked with a self-priced pool: ATC on Base reported $285M of
+    liquidity in 2 pools with 80 traders, priced at ~$3.9k, and added ~$347B
+    of "bunker" balance.
     Inlining the list as constants (instead of joining PROFILE_BETA) lets
     Snowflake push the filter into the FUNGIBLE_BALANCES_LATEST_EVM secure
     view, so it only prices the few hundred tokens we count instead of every
@@ -48,7 +53,8 @@
             "SELECT DISTINCT CHAIN, ADDRESS FROM " ~ source('common_tokens', 'profile_beta') ~
             " WHERE IS_REALIZABLE = TRUE AND HAS_SUFFICIENT_LIQUIDITY = TRUE" ~
             " AND (TOKEN_TYPE IN ('stablecoin', 'lst')" ~
-            " OR TOTAL_POOL_LIQUIDITY_USD >= " ~ var('quantum_safe_min_token_liquidity_usd', 250000) ~ ")" ~
+            " OR (TOTAL_POOL_LIQUIDITY_USD >= " ~ var('quantum_safe_min_token_liquidity_usd', 250000) ~
+            " AND UNIQUE_TRADERS_7D >= " ~ var('quantum_safe_min_token_traders_7d', 100) ~ "))" ~
             " AND CHAIN IN (" ~ quantum_safe_chain_list() ~ ")" ~
             " AND ADDRESS IS NOT NULL ORDER BY 1, 2"
         ) -%}
