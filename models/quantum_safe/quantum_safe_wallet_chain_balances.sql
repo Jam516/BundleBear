@@ -44,11 +44,11 @@ WITH wallet_balances AS (
         OR (b.CHAIN, b.TOKEN_ADDRESS) IN ({{ quantum_safe_realizable_token_pairs() }})
     )
     AND b.USD_BALANCE_CURRENT > 0
-    -- Burn addresses have no usable private key; they are neither safe nor exposed wallets.
-    AND b.ADDRESS NOT IN (
-        '0x0000000000000000000000000000000000000000',
-        '0x000000000000000000000000000000000000dead'
-    )
+    -- Burn addresses, precompiles, system contracts and predeploys have no
+    -- private key; they are neither safe nor exposed wallets. Most are missing
+    -- from the contracts table below because they were never deployed by a
+    -- transaction (see the macro).
+    AND NOT {{ quantum_safe_is_non_wallet('b.ADDRESS') }}
     GROUP BY 1, 2
 ),
 
