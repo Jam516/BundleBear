@@ -48,3 +48,8 @@ models:
     meta:
       sector: quantum_safe
     description: "Safe vs exposed share of USD balance per CHAIN (all + each covered chain) and wallet balance bucket (Quantum Safe Wallet Balances Breakdown table)"
+
+  - name: quantum_safe_overview_top_wallets_metric
+    meta:
+      sector: quantum_safe
+    description: "Top 10 quantum-safe (IS_SAFE) wallets by USD balance per CHAIN (all = balance summed across covered chains; Top Quantum Safe Wallets table)"

@@ -369,3 +369,9 @@ sources:
     schema: tokens
     tables:
       - name: profile_beta
+
+  - name: common_identity
+    database: common
+    schema: identity
+    tables:
+      - name: entities
