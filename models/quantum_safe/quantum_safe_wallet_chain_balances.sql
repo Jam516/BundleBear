@@ -27,10 +27,12 @@
 -- in both wallet_category and wallet_category_label. Downstream metrics pick it
 -- up automatically through IS_SAFE / WALLET_CATEGORY.
 
-WITH wallet_balances AS (
+WITH token_balances AS (
     SELECT
         b.ADDRESS AS address,
         b.CHAIN AS chain,
+        b.TOKEN_ADDRESS AS token_address,
+        b.TOKEN_TYPE AS token_type,
         SUM(b.USD_BALANCE_CURRENT) AS usd_balance
     FROM {{ source('crosschain_assets', 'fungible_balances_latest_evm') }} b
     WHERE b.CHAIN IN ({{ quantum_safe_chain_list() }})
@@ -49,6 +51,46 @@ WITH wallet_balances AS (
     -- from the contracts table below because they were never deployed by a
     -- transaction (see the macro).
     AND NOT {{ quantum_safe_is_non_wallet('b.ADDRESS') }}
+    GROUP BY 1, 2, 3, 4
+),
+
+-- Price sanity check. A token's DEX liquidity and trader count can be faked
+-- with self-priced pools (ATC on Base and BSC passed both, then added ~$350B
+-- of "bunker" balance at ~$3.9k per token). What a fake price can't fake is
+-- trading volume in line with the value it claims: real tokens trade a
+-- meaningful share of their supply. Drop any non-stable, non-LST token whose
+-- total counted holdings on a chain are more than
+-- var('quantum_safe_max_holdings_to_volume', 10000) times its average daily
+-- DEX volume. For scale: LINK on Ethereum is ~1,200x ($7.3B held, $5.9M/day);
+-- ATC was ~25,000x on Base and ~85,000x on BSC.
+token_totals AS (
+    SELECT chain, token_address, SUM(usd_balance) AS total_usd
+    FROM token_balances
+    WHERE token_type != 'native'
+    GROUP BY 1, 2
+),
+
+implausible_tokens AS (
+    SELECT t.chain, t.token_address
+    FROM token_totals t
+    JOIN {{ source('common_tokens', 'profile_beta') }} p
+        ON p.CHAIN = t.chain
+        AND p.ADDRESS = t.token_address
+    WHERE p.TOKEN_TYPE NOT IN ('stablecoin', 'lst')
+    AND t.total_usd > {{ var('quantum_safe_max_holdings_to_volume', 10000) }}
+        * GREATEST(COALESCE(p.AVG_DAILY_VOLUME_USD, 0), 1)
+),
+
+wallet_balances AS (
+    SELECT
+        tb.address,
+        tb.chain,
+        SUM(tb.usd_balance) AS usd_balance
+    FROM token_balances tb
+    LEFT JOIN implausible_tokens i
+        ON i.chain = tb.chain
+        AND i.token_address = tb.token_address
+    WHERE i.token_address IS NULL
     GROUP BY 1, 2
 ),
 
